@@ -1,0 +1,24 @@
+/* animations.css – Rain streaks, lightning shimmer & escape cinematic zoom */
+.menu-rain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -75deg,
+    transparent,
+    transparent 24px,
+    rgba(200, 224, 255, 0.05) 25px,
+    rgba(200, 224, 255, 0.05) 26px
+  );
+  animation: rainSlide 0.55s linear infinite;
+}
+
+@keyframes rainSlide {
+  from { background-position: 0 0; }
+  to { background-position: -32px 60px; }
+}
+
+@keyframes escapeZoomOut {
+  0% { transform: scale(1.22); filter: brightness(0.75) saturate(1.1); }
+  100% { transform: scale(1.0); filter: brightness(1.05) saturate(0.85); }
+}

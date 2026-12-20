@@ -1,0 +1,23 @@
+/* responsive.css – Clean laptop, tablet & mobile breakpoints */
+@media (max-width: 900px) {
+  .mg-photo-layout { grid-template-columns: 1fr; }
+  .jigsaw-layout { grid-template-columns: 1fr; }
+  .inv-layout { grid-template-columns: 1fr; }
+  .mg-shelves-row { grid-template-columns: repeat(3, 1fr); }
+  .hud-bottom-center { max-width: 46vw; font-size: 0.78rem; padding: 7px 12px; }
+}
+
+@media (max-width: 580px) {
+  .hud-bottom-center { display: none; }
+}
+
+@media (max-width: 640px) {
+  .menu-content { padding: 24px; align-items: center; text-align: center; }
+  .menu-buttons { width: 100%; max-width: 280px; }
+  .menu-footer { left: 0; right: 0; text-align: center; }
+  .dpad { width: 106px; height: 106px; bottom: 12px; left: 12px; }
+  .hud-icon-btn small { display: none; }
+  .hud-icon-btn { min-width: 42px; height: 42px; }
+  .painting-flip-scene { width: 260px; height: 260px; }
+  .mg-shelves-row { grid-template-columns: repeat(2, 1fr); }
+}

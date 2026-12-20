@@ -1,0 +1,10 @@
+{
+  "name": "the-last-code",
+  "version": "1.0.0",
+  "description": "THE LAST CODE – Expandable 2D Gothic Horror Puzzle Adventure (Web Version First, Desktop/Mobile Ready)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

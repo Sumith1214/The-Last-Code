@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LAST CODE – Nine Days. Fifty-Four Fragments. One Hidden Code.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <!-- Toasts -->
+  <div id="tlc-toasts" class="tlc-toasts" aria-live="polite"></div>
+
+  <!-- ==================== SCREEN 1: MAIN MENU ==================== -->
+  <section id="screen-menu" class="tlc-screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-rain-overlay"></div>
+    <div class="menu-vignette"></div>
+
+    <div class="menu-content">
+      <div class="menu-logo-block">
+        <h1 class="menu-title">THE <span>LAST</span> CODE</h1>
+        <p class="menu-tagline">Nine Days. Fifty-Four Fragments. One Hidden Code.</p>
+      </div>
+
+      <nav class="menu-buttons" aria-label="Main Menu">
+        <button class="menu-btn primary" id="btn-new-game">NEW GAME</button>
+        <button class="menu-btn" id="btn-continue" disabled>CONTINUE</button>
+        <button class="menu-btn" id="btn-how-to">HOW TO PLAY</button>
+        <button class="menu-btn" id="btn-menu-settings">SETTINGS</button>
+        <button class="menu-btn" id="btn-credits">CREDITS</button>
+        <button class="menu-btn" id="btn-exit-game">EXIT GAME</button>
+      </nav>
+    </div>
+
+    <div class="menu-footer">
+      <span>Chapter 1 Complete • All 9 Days • 54 Unique Fragments</span>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: LIVE GAMEPLAY ==================== -->
+  <section id="screen-game" class="tlc-screen">
+    <canvas id="game-canvas" class="game-canvas"></canvas>
+
+    <!-- Minimal Horror HUD -->
+    <div class="hud-top-left">
+      <div class="hud-badge">
+        <span class="hud-icon">🏚️</span>
+        <div>
+          <strong id="hud-chapter">Chapter 1 – Level 1</strong>
+          <span id="hud-location">Personal Bedroom (Safe Room)</span>
+        </div>
+        <span id="hud-saved-dot" class="saved-dot" title="Progress Saved"></span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <button class="hud-icon-btn" id="btn-hud-cam" title="Toggle 3D Camera (V)">
+        <span>🎥</span>
+        <small>3rd Person</small>
+      </button>
+      <button class="hud-icon-btn" id="btn-hud-inv" title="Inventory">
+        <span>🎒</span>
+        <small>Inventory</small>
+      </button>
+      <button class="hud-icon-btn" id="btn-hud-journal" title="Journal">
+        <span>📖</span>
+        <small>Journal</small>
+      </button>
+      <button class="hud-icon-btn compact" id="btn-hud-pause" title="Pause (ESC)">⏸</button>
+      <button class="hud-icon-btn compact" id="btn-hud-settings" title="Settings">⚙</button>
+    </div>
+
+    <!-- Bottom-Left Circular D-Pad + Interact -->
+    <div class="dpad" aria-label="Movement Controls">
+      <button class="dpad-btn up" data-move="up" aria-label="Move Up">▲</button>
+      <button class="dpad-btn left" data-move="left" aria-label="Move Left">◀</button>
+      <button class="dpad-btn center" id="btn-hud-interact" title="Interact (E)">E</button>
+      <button class="dpad-btn right" data-move="right" aria-label="Move Right">▶</button>
+      <button class="dpad-btn down" data-move="down" aria-label="Move Down">▼</button>
+    </div>
+
+    <!-- Bottom-Center Objective -->
+    <div class="hud-bottom-center">
+      <span class="obj-bang">!</span>
+      <span id="hud-objective">Go downstairs to the Ground Floor Hall and enter Day 1: Forgotten Library.</span>
+    </div>
+
+    <!-- Bottom-Right Fragments Counter -->
+    <div class="hud-bottom-right">
+      <span>🧩</span>
+      <strong id="hud-fragments">Fragments: 0/6</strong>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: ESCAPE CINEMATIC & VICTORY ==================== -->
+  <section id="screen-escape" class="tlc-screen">
+    <div class="escape-bg"></div>
+    <div class="escape-content">
+      <div class="escape-heading">
+        <h2>YOU ESCAPED.</h2>
+        <p class="escape-sub">Some secrets should never have been discovered.</p>
+        <h1>THE LAST CODE</h1>
+        <span class="badge-gold">MISSION COMPLETED</span>
+      </div>
+      <div class="victory-grid">
+        <div><strong id="vic-chapters">0</strong><span>Chapters</span></div>
+        <div><strong id="vic-levels">0</strong><span>Levels</span></div>
+        <div><strong id="vic-minigames">0</strong><span>Mini-Games</span></div>
+        <div><strong id="vic-fragments">0</strong><span>Fragments</span></div>
+        <div><strong id="vic-time">00:00</strong><span>Active Time</span></div>
+        <div><strong id="vic-score">0</strong><span>Score</span></div>
+      </div>
+      <button class="btn-tlc btn-tlc-primary" id="btn-victory-menu">Return to Title</button>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Story Intro -->
+  <div id="modal-intro" class="tlc-modal hidden">
+    <div class="tlc-card compact">
+      <div class="tlc-card-head">
+        <h3>NIGHT ONE — 1ST FLOOR</h3>
+        <button class="tlc-close" data-close="modal-intro">✕</button>
+      </div>
+      <div id="intro-text" class="story-text"></div>
+      <div class="tlc-card-foot right">
+        <button class="btn-tlc btn-tlc-primary" data-close="modal-intro">Wake Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini-Game Modal -->
+  <div id="modal-minigame" class="tlc-modal hidden">
+    <div class="tlc-card wide">
+      <div class="tlc-card-head">
+        <div>
+          <span class="chip-red" id="mg-status-chip">FRAGMENT</span>
+          <h3 id="mg-title">Mini-Game</h3>
+        </div>
+        <button class="tlc-close" data-close="modal-minigame">✕</button>
+      </div>
+      <p class="mg-obj-banner" id="mg-objective"></p>
+      <div id="mg-container"></div>
+    </div>
+  </div>
+
+  <!-- Personal Bedroom 6-Piece Puzzle Assembly -->
+  <div id="modal-assembly" class="tlc-modal hidden">
+    <div class="tlc-card wide">
+      <div class="tlc-card-head">
+        <h3 id="pa-title">Shattered Picture</h3>
+        <button class="tlc-close" data-close="modal-assembly">✕</button>
+      </div>
+      <div id="pa-container"></div>
+    </div>
+  </div>
+
+  <!-- Chapter 1 3×3 Painting Assembly -->
+  <div id="modal-painting" class="tlc-modal hidden">
+    <div class="tlc-card wide">
+      <div class="tlc-card-head">
+        <h3>Final Painting Assembly (3×3)</h3>
+        <button class="tlc-close" data-close="modal-painting">✕</button>
+      </div>
+      <div id="cp-container"></div>
+    </div>
+  </div>
+
+  <!-- Inventory -->
+  <div id="modal-inventory" class="tlc-modal hidden">
+    <div class="tlc-card wide">
+      <div class="tlc-card-head">
+        <h3>🎒 Inventory</h3>
+        <button class="tlc-close" data-close="modal-inventory">✕</button>
+      </div>
+      <div class="inv-tabs">
+        <button class="inv-tab active" data-inv-tab="fragments">Fragments</button>
+        <button class="inv-tab" data-inv-tab="pieces">Puzzle Pieces</button>
+        <button class="inv-tab" data-inv-tab="items">Items</button>
+        <button class="inv-tab" data-inv-tab="clues">Clues</button>
+      </div>
+      <div class="inv-layout">
+        <div id="inv-grid" class="inv-grid"></div>
+        <div id="inv-preview" class="inv-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Journal -->
+  <div id="modal-journal" class="tlc-modal hidden">
+    <div class="tlc-card">
+      <div class="tlc-card-head">
+        <h3>📖 Detective Journal</h3>
+        <button class="tlc-close" data-close="modal-journal">✕</button>
+      </div>
+      <div id="journal-list" class="journal-list"></div>
+    </div>
+  </div>
+
+  <!-- Main Entrance Keypad -->
+  <div id="modal-keypad" class="tlc-modal hidden">
+    <div class="tlc-card compact keypad-card">
+      <div class="tlc-card-head">
+        <h3>🔒 Main Entrance</h3>
+        <button class="tlc-close" data-close="modal-keypad">✕</button>
+      </div>
+      <p class="keypad-msg" id="keypad-msg">Enter the secret code to escape.</p>
+      <div class="keypad-display" id="keypad-display">----</div>
+      <div class="keypad-grid">
+        <button class="kp-btn" data-kp="1">1</button>
+        <button class="kp-btn" data-kp="2">2</button>
+        <button class="kp-btn" data-kp="3">3</button>
+        <button class="kp-btn" data-kp="4">4</button>
+        <button class="kp-btn" data-kp="5">5</button>
+        <button class="kp-btn" data-kp="6">6</button>
+        <button class="kp-btn" data-kp="7">7</button>
+        <button class="kp-btn" data-kp="8">8</button>
+        <button class="kp-btn" data-kp="9">9</button>
+        <button class="kp-btn clear" data-kp="C">C</button>
+        <button class="kp-btn" data-kp="0">0</button>
+        <button class="kp-btn enter" data-kp="E">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-Minute Horror Reminder -->
+  <div id="modal-reminder" class="tlc-modal hidden">
+    <div class="tlc-card reminder-card">
+      <h2>YOU HAVE BEEN HERE TOO LONG...</h2>
+      <p>The mansion is getting darker.</p>
+      <p class="rem-sub">It’s time to rest. Continue your journey tomorrow.</p>
+      <div class="reminder-btns">
+        <button class="btn-tlc btn-tlc-primary" id="btn-rem-continue">CONTINUE PLAYING</button>
+        <button class="btn-tlc" id="btn-rem-sleep">GO TO SLEEP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Sequence (10-second rest between Days) -->
+  <div id="modal-sleep" class="tlc-modal hidden">
+    <div class="tlc-card compact center">
+      <h3 id="sleep-heading">Resting in 1st Floor Bedroom...</h3>
+      <div id="sleep-text" class="story-text"></div>
+      <div class="rest-progress-wrap">
+        <div class="rest-progress-bar"><span id="sleep-progress-fill"></span></div>
+        <p class="rest-countdown" id="sleep-countdown">Resting... 10s remaining</p>
+      </div>
+      <p class="mg-hint-note">All current progress, fragments, and puzzle placements have been saved.</p>
+      <button class="btn-tlc btn-tlc-primary" id="btn-sleep-wake" data-close="modal-sleep" disabled>Resting (10s)...</button>
+    </div>
+  </div>
+
+  <!-- Door / Clue / System Message -->
+  <div id="modal-message" class="tlc-modal hidden">
+    <div class="tlc-card compact center">
+      <h3 id="msg-title">Notice</h3>
+      <p id="msg-body" class="msg-lead"></p>
+      <p id="msg-sub" class="mg-hint-note"></p>
+      <div class="tlc-card-foot center">
+        <button class="btn-tlc btn-tlc-primary" data-close="modal-message">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="modal-pause" class="tlc-modal hidden">
+    <div class="tlc-card compact center">
+      <h3>PAUSED</h3>
+      <p class="mg-hint-note">Active playtime timer and horror events are paused.</p>
+      <div class="stack-btns">
+        <button class="btn-tlc btn-tlc-primary" id="btn-pause-resume">Resume</button>
+        <button class="btn-tlc" id="btn-pause-save">Save Game</button>
+        <button class="btn-tlc" id="btn-pause-reminder-test">Preview 30-Min Reminder</button>
+        <button class="btn-tlc" id="btn-pause-menu">Save &amp; Return to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="modal-settings" class="tlc-modal hidden">
+    <div class="tlc-card compact">
+      <div class="tlc-card-head">
+        <h3>⚙ Audio &amp; Settings</h3>
+        <button class="tlc-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="settings-list">
+        <label>Music Volume <input type="range" id="set-music" min="0" max="100" /></label>
+        <label>Sound Effects <input type="range" id="set-sfx" min="0" max="100" /></label>
+        <label>Rain &amp; Thunder <input type="range" id="set-weather" min="0" max="100" /></label>
+        <label>Mansion Ambience <input type="range" id="set-ambience" min="0" max="100" /></label>
+        <label class="checkbox-row"><input type="checkbox" id="set-mute" /> Mute All Audio</label>
+      </div>
+      <div class="tlc-card-foot spread">
+        <button class="btn-tlc danger" id="btn-settings-reset">Reset Progress</button>
+        <button class="btn-tlc btn-tlc-primary" data-close="modal-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play -->
+  <div id="modal-howto" class="tlc-modal hidden">
+    <div class="tlc-card compact">
+      <div class="tlc-card-head">
+        <h3>How to Play</h3>
+        <button class="tlc-close" data-close="modal-howto">✕</button>
+      </div>
+      <ul class="howto-list">
+        <li><strong>Move:</strong> Use <code>WASD</code>, <code>Arrow Keys</code>, or the on-screen D-pad.</li>
+        <li><strong>Interact:</strong> Walk up to a glowing object, staircase, or door and press <code>E</code> (or click the center <strong>E</strong> button).</li>
+        <li><strong>Pause:</strong> Press <code>ESC</code> or the pause icon.</li>
+        <li><strong>Day 1 Flow:</strong> Go downstairs from your 1st Floor Bedroom to the <strong>Ground Floor Hall</strong> (all 9 level doors sit here), enter <strong>Day 1: Forgotten Library</strong>, beat all <strong>6 unique mini-games</strong>, then carry the 6 fragments upstairs to your <strong>Bedroom Puzzle Desk</strong> to assemble the picture and unlock Day 2!</li>
+      </ul>
+      <div class="tlc-card-foot right">
+        <button class="btn-tlc btn-tlc-primary" data-close="modal-howto">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credits -->
+  <div id="modal-credits" class="tlc-modal hidden">
+    <div class="tlc-card compact center">
+      <div class="tlc-card-head">
+        <h3>Credits</h3>
+        <button class="tlc-close" data-close="modal-credits">✕</button>
+      </div>
+      <p><strong>THE LAST CODE</strong></p>
+      <p class="mg-hint-note">Expandable 2D Gothic Horror Puzzle Adventure.<br/>Web build first — architecture decoupled for future Desktop (Electron) &amp; Mobile (Capacitor) packaging.</p>
+      <button class="btn-tlc btn-tlc-primary" data-close="modal-credits">Close</button>
+    </div>
+  </div>
+
+  <!-- Confirm New / Reset -->
+  <div id="modal-confirm-new" class="tlc-modal hidden">
+    <div class="tlc-card compact center">
+      <h3>Confirm Action</h3>
+      <p id="confirm-text" class="mg-hint-note"></p>
+      <div class="tlc-card-foot center">
+        <button class="btn-tlc" data-close="modal-confirm-new">Cancel</button>
+        <button class="btn-tlc btn-tlc-primary" id="btn-confirm-new-yes">Yes, Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
