@@ -34,7 +34,9 @@ export const Renderer3D = (() => {
   let smoothPlayerYaw = 0;  // smoothed character facing yaw
   let camPitch = 0.24;      // vertical look offset
   let dragging = false;
+  let lookPointerId = null;
   let lastPtr = { x: 0, y: 0 };
+  let isPortraitView = false;
 
   function lerpAngle(a, b, t) {
     let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -107,13 +109,15 @@ export const Renderer3D = (() => {
       document.getElementById('screen-game').appendChild(fadeEl);
     }
 
-    // Mouse / touch camera look drag (horizontal orbit + FULL up/down vertical tilt!)
+    // Multi-touch safe camera look drag (uses pointerId so 1 thumb moves D-pad while 2nd thumb looks!)
     canvas.addEventListener('pointerdown', (e) => {
+      if (lookPointerId !== null) return;
+      lookPointerId = e.pointerId;
       dragging = true;
       lastPtr = { x: e.clientX, y: e.clientY };
     });
     window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== lookPointerId) return;
       const dx = e.clientX - lastPtr.x;
       const dy = e.clientY - lastPtr.y;
       lastPtr = { x: e.clientX, y: e.clientY };
@@ -121,7 +125,14 @@ export const Renderer3D = (() => {
       // Wide vertical tilt: look UP at stairs/plaques/ceiling (-0.75) or DOWN at floor (+1.15)
       camPitch = Math.max(-0.75, Math.min(1.15, camPitch + dy * 0.0055));
     });
-    window.addEventListener('pointerup', () => { dragging = false; });
+    const endLook = (e) => {
+      if (e.pointerId === lookPointerId) {
+        dragging = false;
+        lookPointerId = null;
+      }
+    };
+    window.addEventListener('pointerup', endLook);
+    window.addEventListener('pointercancel', endLook);
 
     // Scroll wheel smoothly tilts camera up/down
     canvas.addEventListener('wheel', (e) => {
@@ -145,7 +156,11 @@ export const Renderer3D = (() => {
     const parent = canvasEl.parentElement;
     const w = Math.max(320, parent.clientWidth || window.innerWidth);
     const h = Math.max(240, parent.clientHeight || window.innerHeight);
-    camera.aspect = w / h;
+    const aspect = w / h;
+    isPortraitView = aspect < 0.85;
+    // Automatically widen FOV on portrait phones so both walls, plaques & doors fit cleanly!
+    camera.fov = isPortraitView ? 78 : aspect < 1.2 ? 68 : 58;
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
     glRenderer.setSize(w, h, false);
   }
@@ -881,7 +896,7 @@ export const Renderer3D = (() => {
         pz - Math.cos(currentCamYaw) * 5
       );
     } else {
-      const dist = 4.6;
+      const dist = isPortraitView ? 5.6 : 4.6;
       let cx = px + Math.sin(currentCamYaw) * dist;
       let cz = pz + Math.cos(currentCamYaw) * dist;
       // Keep camera safely inside room walls
@@ -953,7 +968,7 @@ export const Renderer3D = (() => {
 
     glRenderer.render(scene, camera);
 
-    // Floating crisp [E] prompt
+    // Floating crisp [E] prompt + highlight touch action button when in range
     if (promptEl) {
       if (nearest) {
         promptEl.textContent = `[E] ${nearest.label}`;
@@ -961,6 +976,10 @@ export const Renderer3D = (() => {
       } else {
         promptEl.classList.add('hidden');
       }
+    }
+    const touchBtn = document.getElementById('btn-touch-interact');
+    if (touchBtn) {
+      touchBtn.classList.toggle('active', Boolean(nearest));
     }
   }
 

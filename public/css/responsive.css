@@ -1,23 +1,201 @@
-/* responsive.css – Clean laptop, tablet & mobile breakpoints */
-@media (max-width: 900px) {
+/* responsive.css – Adaptive Phone (portrait/landscape), Tablet & Desktop layouts */
+
+/* Prevent mobile browser pull-to-refresh & accidental text selection during play */
+.game-canvas,
+.dpad,
+.dpad-btn,
+.touch-interact-btn {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Dedicated right-thumb action button (auto-shown on touch / mobile devices) */
+.touch-interact-btn {
+  display: none;
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px));
+  z-index: 22;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: radial-gradient(circle, rgba(168, 28, 32, 0.92), rgba(84, 10, 14, 0.92));
+  border: 2px solid var(--gold);
+  color: #fff6e0;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 16px rgba(217, 178, 98, 0.28);
+  cursor: pointer;
+}
+.touch-interact-btn span {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.touch-interact-btn small {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.touch-interact-btn.active {
+  animation: pulseInteract 1.3s ease-in-out infinite;
+}
+@keyframes pulseInteract {
+  0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 12px rgba(217, 178, 98, 0.35); transform: scale(1); }
+  50% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.75), 0 0 28px rgba(246, 213, 122, 0.8); transform: scale(1.06); }
+}
+
+/* Safe-area notch awareness across all devices */
+.hud-top-left {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+.hud-top-right {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.dpad {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+}
+.hud-bottom-right {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+/* Show right-thumb action button automatically on touch devices & phones */
+html[data-input="touch"] .touch-interact-btn,
+html[data-device="phone-portrait"] .touch-interact-btn,
+html[data-device="phone-landscape"] .touch-interact-btn {
+  display: flex;
+}
+
+/* Larger comfortable controls on touch tablets */
+html[data-device="tablet"] .dpad {
+  width: 138px;
+  height: 138px;
+}
+html[data-device="tablet"] .dpad-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 0.95rem;
+}
+
+/* ==================== GENERAL TABLET / NARROW DESKTOP ==================== */
+@media (max-width: 920px) {
   .mg-photo-layout { grid-template-columns: 1fr; }
   .jigsaw-layout { grid-template-columns: 1fr; }
   .inv-layout { grid-template-columns: 1fr; }
   .mg-shelves-row { grid-template-columns: repeat(3, 1fr); }
-  .hud-bottom-center { max-width: 46vw; font-size: 0.78rem; padding: 7px 12px; }
+  .hud-bottom-center {
+    max-width: 52vw;
+    font-size: 0.78rem;
+    padding: 7px 12px;
+  }
+  .jigsaw-tray {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
-@media (max-width: 580px) {
-  .hud-bottom-center { display: none; }
-}
-
+/* ==================== PHONE PORTRAIT ==================== */
 @media (max-width: 640px) {
-  .menu-content { padding: 24px; align-items: center; text-align: center; }
-  .menu-buttons { width: 100%; max-width: 280px; }
-  .menu-footer { left: 0; right: 0; text-align: center; }
-  .dpad { width: 106px; height: 106px; bottom: 12px; left: 12px; }
+  .menu-content {
+    padding: 24px 20px;
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+  .menu-title { font-size: clamp(2.1rem, 11vw, 3rem); }
+  .menu-tagline { font-size: 0.84rem; margin-bottom: 22px; }
+  .menu-buttons { width: 100%; max-width: 280px; gap: 9px; }
+  .menu-btn { padding: 13px 16px; font-size: 0.92rem; }
+  .menu-footer { left: 0; right: 0; text-align: center; font-size: 0.72rem; bottom: max(10px, env(safe-area-inset-bottom)); }
+
+  .hud-badge { padding: 6px 10px; gap: 7px; max-width: 52vw; }
+  .hud-badge strong { font-size: 0.74rem; }
+  .hud-badge span { font-size: 0.66rem; }
+  .hud-icon { font-size: 1.1rem; }
+
+  .hud-top-right { gap: 5px; }
+  .hud-icon-btn { min-width: 38px; height: 38px; padding: 3px; font-size: 0.95rem; }
   .hud-icon-btn small { display: none; }
-  .hud-icon-btn { min-width: 42px; height: 42px; }
-  .painting-flip-scene { width: 260px; height: 260px; }
+
+  .dpad {
+    width: 124px;
+    height: 124px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+  }
+  .dpad-btn { width: 38px; height: 38px; font-size: 0.92rem; }
+
+  .touch-interact-btn {
+    width: 64px;
+    height: 64px;
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px));
+    right: max(14px, env(safe-area-inset-right));
+  }
+
+  .hud-bottom-right {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .hud-bottom-center {
+    top: max(64px, calc(env(safe-area-inset-top) + 54px));
+    bottom: auto;
+    max-width: 92vw;
+    font-size: 0.72rem;
+    padding: 6px 11px;
+  }
+
+  .prompt-3d {
+    top: max(106px, calc(env(safe-area-inset-top) + 96px));
+    bottom: auto;
+    font-size: 0.78rem;
+    padding: 7px 14px;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .tlc-modal { padding: 10px; }
+  .tlc-card { padding: 16px 14px; max-height: 92dvh; }
+  .tlc-card-head h3 { font-size: 1.05rem; }
+  .painting-flip-scene { width: 250px; height: 250px; }
   .mg-shelves-row { grid-template-columns: repeat(2, 1fr); }
+  .num-slot { min-width: 50px; height: 52px; font-size: 1.25rem; }
+  .gk-mem-grid { gap: 7px; }
+  .gk-mem-card { height: 62px; font-size: 1.5rem; }
+  .gk-odd-cell { height: 58px; font-size: 1.6rem; }
+  .mg-dials-row { gap: 10px; }
+  .mg-dial-slot { padding: 10px 8px; }
+  .mg-dial-symbol { width: 48px; height: 48px; font-size: 1.8rem; }
+  .victory-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .escape-heading h2 { font-size: 2rem; }
+  .escape-heading h1 { font-size: 2.3rem; }
+}
+
+/* ==================== PHONE LANDSCAPE ==================== */
+html[data-device="phone-landscape"] .menu-content {
+  padding: 18px 30px;
+}
+html[data-device="phone-landscape"] .menu-title { font-size: 2.1rem; }
+html[data-device="phone-landscape"] .menu-tagline { margin-bottom: 12px; font-size: 0.8rem; }
+html[data-device="phone-landscape"] .menu-buttons { width: 220px; gap: 6px; }
+html[data-device="phone-landscape"] .menu-btn { padding: 8px 12px; font-size: 0.82rem; }
+html[data-device="phone-landscape"] .hud-icon-btn small { display: none; }
+html[data-device="phone-landscape"] .hud-icon-btn { min-width: 38px; height: 38px; }
+html[data-device="phone-landscape"] .hud-badge { padding: 5px 10px; }
+html[data-device="phone-landscape"] .hud-bottom-center { font-size: 0.72rem; padding: 5px 10px; max-width: 44vw; }
+html[data-device="phone-landscape"] .dpad { width: 108px; height: 108px; }
+html[data-device="phone-landscape"] .dpad-btn { width: 32px; height: 32px; }
+html[data-device="phone-landscape"] .touch-interact-btn {
+  width: 58px;
+  height: 58px;
+  bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px));
 }

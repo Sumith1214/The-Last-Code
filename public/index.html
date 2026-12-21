@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>THE LAST CODE – Nine Days. Fifty-Four Fragments. One Hidden Code.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,6 +75,7 @@
         <span>📖</span>
         <small>Journal</small>
       </button>
+      <button class="hud-icon-btn compact" id="btn-hud-fs" title="Toggle Fullscreen">⛶</button>
       <button class="hud-icon-btn compact" id="btn-hud-pause" title="Pause (ESC)">⏸</button>
       <button class="hud-icon-btn compact" id="btn-hud-settings" title="Settings">⚙</button>
     </div>
@@ -96,6 +100,12 @@
       <span>🧩</span>
       <strong id="hud-fragments">Fragments: 0/6</strong>
     </div>
+
+    <!-- Dedicated Touch Action Button (shown automatically on Phone / Tablet!) -->
+    <button class="touch-interact-btn" id="btn-touch-interact" aria-label="Interact">
+      <span>E</span>
+      <small>ACTION</small>
+    </button>
   </section>
 
   <!-- ==================== SCREEN 3: ESCAPE CINEMATIC & VICTORY ==================== -->

@@ -272,6 +272,10 @@ function startEscapeCinematic() {
 
 /* ---------- Wire Everything ---------- */
 function init() {
+  // Automatically detect phone / tablet / desktop and adapt UI + 3D viewport live
+  PlatformAdapter.watchDeviceChanges(() => {
+    Renderer.handleResize();
+  });
   Renderer.init($('game-canvas'));
 
   Game.configure({
@@ -351,6 +355,14 @@ function init() {
     InventoryUI.renderJournal(Game.getState(), $('journal-list'));
     openModal('modal-journal');
   };
+  const fsBtn = $('btn-hud-fs');
+  if (fsBtn) {
+    fsBtn.onclick = () => {
+      AudioSystem.playClick();
+      PlatformAdapter.toggleFullscreen();
+      setTimeout(() => Renderer.handleResize(), 180);
+    };
+  }
   $('btn-hud-pause').onclick = () => { AudioSystem.playClick(); Game.setPaused(true); openModal('modal-pause'); };
   $('btn-hud-settings').onclick = () => { AudioSystem.playClick(); syncSettingsUI(); openModal('modal-settings'); };
   const camBtn = $('btn-hud-cam');
@@ -370,18 +382,42 @@ function init() {
     }
   });
 
-  // Quick interactive button for players who prefer clicking [E]
-  $('btn-hud-interact').onclick = () => Game.interactNearest();
+  // Quick interactive button (center D-pad + dedicated right-thumb mobile button)
+  const triggerInteract = () => {
+    PlatformAdapter.vibrate(20);
+    Game.interactNearest();
+  };
+  $('btn-hud-interact').onclick = triggerInteract;
+  const touchInteractBtn = $('btn-touch-interact');
+  if (touchInteractBtn) {
+    touchInteractBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      AudioSystem.unlock();
+      triggerInteract();
+    });
+  }
 
-  // D-pad controls
+  // Multi-touch safe D-pad controls (supports simultaneous look-drag with 2nd thumb!)
   document.querySelectorAll('[data-move]').forEach(btn => {
     const dir = btn.dataset.move;
     const vec = dir === 'up' ? [0, -1] : dir === 'down' ? [0, 1] : dir === 'left' ? [-1, 0] : [1, 0];
-    const start = (e) => { e.preventDefault(); AudioSystem.unlock(); Movement.setVirtual(vec[0], vec[1]); };
-    const stop = () => Movement.setVirtual(0, 0);
+    let activePid = null;
+    const start = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activePid = e.pointerId;
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      AudioSystem.unlock();
+      PlatformAdapter.vibrate(12);
+      Movement.setVirtual(vec[0], vec[1]);
+    };
+    const stop = (e) => {
+      if (activePid !== null && e.pointerId !== activePid) return;
+      activePid = null;
+      Movement.setVirtual(0, 0);
+    };
     btn.addEventListener('pointerdown', start);
     btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointerleave', stop);
     btn.addEventListener('pointercancel', stop);
   });
 
